@@ -8,8 +8,13 @@ public class MahasiswaService {
 
     private MahasiswaDAO mahasiswaDAO;
 
+    // Constructor kosong wajib ada untuk Spring
     public MahasiswaService() {
-        this.mahasiswaDAO = new MahasiswaDAO();
+    }
+
+    // Setter untuk Dependency Injection via Spring
+    public void setMahasiswaDAO(MahasiswaDAO mahasiswaDAO) {
+        this.mahasiswaDAO = mahasiswaDAO;
     }
 
     public void simpan(DataMahasiswa mahasiswa) {
@@ -20,7 +25,6 @@ public class MahasiswaService {
         return mahasiswaDAO.getAll();
     }
 
-    // --- TAMBAHAN DI DOKUMENTASI P4 ---
     public void update(DataMahasiswa mahasiswa) {
         mahasiswaDAO.update(mahasiswa);
     }

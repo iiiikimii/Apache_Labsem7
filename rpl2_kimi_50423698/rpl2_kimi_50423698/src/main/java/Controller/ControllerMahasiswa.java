@@ -1,12 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Controller;
 
 import java.util.List;
 import javax.swing.JOptionPane;
 import Model.DataMahasiswa;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
 import service.MahasiswaService;
 import View.ViewMahasiswa;
 
@@ -15,30 +13,32 @@ public class ControllerMahasiswa {
     private ViewMahasiswa view;
     private MahasiswaService service;
     private List<DataMahasiswa> daftarMahasiswa;
-
-    // Variabel penampung ID primary key database untuk proses Update
     private int selectedId = -1;
 
     public ControllerMahasiswa(ViewMahasiswa view) {
         this.view = view;
-        this.service = new MahasiswaService();
+
+        // Inisialisasi Spring IoC Container dari applicationContext.xml
+        ApplicationContext context = new ClassPathXmlApplicationContext("applicationContext.xml");
+
+        // Mengambil objek MahasiswaService yang sudah dirakit oleh Spring Container
+        this.service = (MahasiswaService) context.getBean("mahasiswaService");
+
         initController();
-        muatData(); // Mengambil data awal dari database MySQL
+        muatData();
     }
 
     private void initController() {
-        // Daftarkan aksi 3 tombol (Simpan, Ubah, Hapus)
         view.btnSimpan.addActionListener(e -> simpanMahasiswa());
         view.btnUbah.addActionListener(e -> ubahMahasiswa());
         view.btnHapus.addActionListener(e -> hapusMahasiswa());
 
-        // Event saat baris di tabel diklik: ambil data dan simpan ID databasenya
         view.tblMahasiswa.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 int selectedRow = view.tblMahasiswa.getSelectedRow();
                 if (selectedRow != -1 && selectedRow < daftarMahasiswa.size()) {
                     DataMahasiswa mhs = daftarMahasiswa.get(selectedRow);
-                    selectedId = mhs.getIdMahasiswa(); // Simpan ID database
+                    selectedId = mhs.getIdMahasiswa();
 
                     view.txtNPM.setText(mhs.getNpmMahasiswa());
                     view.txtNama.setText(mhs.getNamaMahasiswa());
@@ -48,13 +48,11 @@ public class ControllerMahasiswa {
         });
     }
 
-    // READ: Ambil dari MySQL via Hibernate
     private void muatData() {
         daftarMahasiswa = service.getAll();
         tampilkanData();
     }
 
-    // CREATE: Simpan record baru ke MySQL
     private void simpanMahasiswa() {
         String npm = view.txtNPM.getText().trim();
         String nama = view.txtNama.getText().trim();
@@ -70,10 +68,9 @@ public class ControllerMahasiswa {
 
         muatData();
         bersihkanForm();
-        JOptionPane.showMessageDialog(view, "Data berhasil disimpan ke Database!");
+        JOptionPane.showMessageDialog(view, "Data berhasil disimpan via Spring Service!");
     }
 
-    // UPDATE: Perbarui data di MySQL berdasarkan selectedId
     private void ubahMahasiswa() {
         if (selectedId == -1) {
             JOptionPane.showMessageDialog(view, "Pilih baris pada tabel terlebih dahulu yang ingin diubah!");
@@ -90,21 +87,20 @@ public class ControllerMahasiswa {
         }
 
         DataMahasiswa mahasiswa = new DataMahasiswa(npm, nama, kelas);
-        mahasiswa.setIdMahasiswa(selectedId); // Pasang ID lama agar Hibernate mengenali barisnya
+        mahasiswa.setIdMahasiswa(selectedId);
 
         service.update(mahasiswa);
 
         muatData();
         bersihkanForm();
-        JOptionPane.showMessageDialog(view, "Data berhasil diperbarui di Database!");
+        JOptionPane.showMessageDialog(view, "Data berhasil diperbarui via Spring Service!");
     }
 
-    // DELETE: Hapus dari MySQL berdasarkan ID
     private void hapusMahasiswa() {
         int selectedRow = view.tblMahasiswa.getSelectedRow();
 
         if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(view, "Pilih baris pada tabel yang ingin dihapus!");
+            JOptionPane.showMessageDialog(view, "Pilih data di tabel yang ingin dihapus!");
             return;
         }
 
@@ -113,7 +109,7 @@ public class ControllerMahasiswa {
 
         muatData();
         bersihkanForm();
-        JOptionPane.showMessageDialog(view, "Data berhasil dihapus dari Database!");
+        JOptionPane.showMessageDialog(view, "Data berhasil dihapus via Spring Service!");
     }
 
     private void tampilkanData() {
