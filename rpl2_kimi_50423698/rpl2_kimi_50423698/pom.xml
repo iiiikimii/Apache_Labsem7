@@ -33,5 +33,12 @@
             <artifactId>spring-context</artifactId>
             <version>6.1.4</version>
         </dependency>
+        
+        <!-- Spring AOP -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-aop</artifactId>
+            <version>6.1.4</version>
+        </dependency>
     </dependencies>
 </project>
